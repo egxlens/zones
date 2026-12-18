@@ -130,10 +130,13 @@ footer b{color:var(--ink2);font-weight:600}
 .hpx{display:none}
 .haxis{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:var(--ink3);direction:ltr}
 .hctl{display:flex;align-items:center;gap:6px;margin:0 0 8px}
-.hbtn{font:inherit;font-size:11px;line-height:1;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink3);cursor:pointer}
+.hbtn{font:inherit;font-size:11px;line-height:1;min-width:40px;text-align:center;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink3);cursor:pointer}
 .hbtn.on{color:var(--gold);border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.10)}
 .hnote{font-size:10.5px;color:var(--ink3);margin-inline-start:auto;text-align:left}
-.hlist{overflow-y:auto;overscroll-behavior:contain}
+.hlist{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+.hlist::-webkit-scrollbar{width:4px}
+.hlist::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}
+.hlist::-webkit-scrollbar-track{background:transparent}
 .hist.long .hrow{height:14px}
 .hist.long .hdate{font-size:9.5px;flex-basis:52px}
 .hist.long .hval{font-size:9.5px}
@@ -498,6 +501,8 @@ function drawStrip(wrap, sym){
     b.addEventListener('click', () => { if (WIN === v) return; WIN = v; drawStrip(wrap, sym); });
     ctl.append(b);
   });
+  if (WIN !== 'all' && d && d.rows.length < WIN)
+    ctl.append(el('span','hnote','الملف فيه ' + arNum(d.rows.length) + ' جلسة بس'));
   if (WIN === 'all'){
     if (FULLST[sym] === 'loading') ctl.append(el('span','hnote','بيجيب كل الجلسات…'));
     else if (FULLST[sym] === 'missing') ctl.append(el('span','hnote','مفيش تاريخ كامل للسهم ده'));
