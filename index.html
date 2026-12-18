@@ -366,8 +366,9 @@ function render(q){
     out.append(el('p','count', 'فيه ' + matches.length + ' أسهم بالبحث ده، وده أول 8. ضيّق البحث شوية.'));
   }
   if (matches.length === 1){
-    const back = el('a','back','رجوع للقايمة');
-    back.setAttribute('href','./');
+    const fromThirty = new URLSearchParams(location.search).get('from') === 'thirty';
+    const back = el('a','back', fromThirty ? 'رجوع للثلاثيني' : 'رجوع للقايمة');
+    back.setAttribute('href', fromThirty ? './thirty.html' : './');
     out.append(back);
   }
   matches.slice(0,8).forEach(o => out.append(resultCard(o)));
