@@ -49,7 +49,12 @@ input[type=search]::placeholder{color:var(--ink3)}
 input[type=search]:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
 .count{font-size:12px;color:var(--ink3);margin:10px 2px 0}
 ul.list{list-style:none;margin:6px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-ul.list li{padding:13px 16px;border-bottom:1px solid var(--line)}
+ul.list li{padding:0;border-bottom:1px solid var(--line)}
+ul.list a.row{display:block;padding:13px 16px;text-decoration:none;color:inherit}
+ul.list a.row:hover,ul.list a.row:active{background:var(--surface2)}
+.li-go{color:var(--ink3);font-size:17px;line-height:1;margin-inline-start:auto;align-self:center}
+a.back{display:inline-block;margin:2px 0 12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink2);text-decoration:none;font-size:12.5px}
+a.back:active{background:var(--surface2)}
 ul.list li:last-child{border-bottom:0}
 .li-top{display:flex;align-items:baseline;gap:12px}
 .li-name{flex:1 1 auto;font-weight:600;font-size:14px}
@@ -77,6 +82,8 @@ ul.list li:last-child{border-bottom:0}
 .band-dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(246,196,83,.35)}
 .band-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:6px;direction:ltr}
 .band-key{display:flex;gap:14px;font-size:11px;color:var(--ink3);margin-top:2px}
+.band-val{position:absolute;bottom:13px;font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap;line-height:1}
+.hval{position:absolute;top:50%;transform:translateY(-50%);font-size:9.5px;font-weight:600;color:var(--ink2);white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums}
 .band-key span{display:inline-flex;align-items:center;gap:5px}
 .band-key i{width:9px;height:9px;border-radius:3px;display:inline-block}
 dl.facts{margin:16px 0 0;display:grid;grid-template-columns:1fr auto;gap:0}
@@ -104,7 +111,7 @@ footer b{color:var(--ink2);font-weight:600}
 .htrack:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line);transform:translateY(-50%)}
 .hzone{position:absolute;top:50%;height:7px;transform:translateY(-50%);background:rgba(139,92,246,.34);border-left:1px solid rgba(139,92,246,.75);border-right:1px solid rgba(139,92,246,.75);border-radius:3px}
 .hdot{position:absolute;top:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--gold);transform:translateY(-50%);box-shadow:0 0 0 2px rgba(13,10,20,.85)}
-.hpx{flex:0 0 38px;font-size:10.5px;color:var(--ink2);text-align:left;direction:ltr;font-variant-numeric:tabular-nums;line-height:1}
+.hpx{display:none}
 .haxis{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:var(--ink3);direction:ltr}
 @media (max-width:420px){
   h1{font-size:26px}
@@ -210,11 +217,14 @@ const el = (tag, cls, text) => {
 
 function listItem(o){
   const li = el('li');
+  const a = el('a','row');
+  a.setAttribute('href', '?q=' + encodeURIComponent(o.s.s));
   const top = el('div','li-top');
-  top.append(el('span','li-name', o.s.n), el('span','li-price', fmt(o.s.p) + ' جنيه'));
+  top.append(el('span','li-name', o.s.n), el('span','li-price', fmt(o.s.p) + ' جنيه'), el('span','li-go', '‹'));
   const sub = el('div','li-sub');
   sub.append(el('span','sym', o.s.s), el('span','', 'زون ' + zoneWords(o)), el('span','pos ' + posClass(o), posText(o, true)));
-  li.append(top, sub);
+  a.append(top, sub);
+  li.append(a);
   return li;
 }
 
@@ -231,7 +241,12 @@ function band(o){
   zone.style.width = Math.max(2, at(o.high) - at(o.low)) + '%';
   const dot = el('div','band-dot');
   dot.style.left = at(o.s.p) + '%';
-  track.append(zone, dot);
+  const val = el('span','band-val', fmt(o.s.p));
+  const atP = at(o.s.p);
+  if (atP < 15){ val.style.left = atP + '%'; val.style.paddingLeft = '8px'; }
+  else if (atP > 85){ val.style.right = (100 - atP) + '%'; val.style.paddingRight = '8px'; }
+  else { val.style.left = atP + '%'; val.style.transform = 'translateX(-50%)'; }
+  track.append(zone, dot, val);
   const labels = el('div','band-labels');
   labels.append(el('span','', fmt(min)), el('span','', fmt(max)));
   const key = el('div','band-key');
@@ -294,6 +309,11 @@ function render(q){
   }
   if (matches.length > 8){
     out.append(el('p','count', 'فيه ' + matches.length + ' أسهم بالبحث ده، وده أول 8. ضيّق البحث شوية.'));
+  }
+  if (matches.length === 1){
+    const back = el('a','back','رجوع للقايمة');
+    back.setAttribute('href','./');
+    out.append(back);
   }
   matches.slice(0,8).forEach(o => out.append(resultCard(o)));
 }
@@ -361,9 +381,28 @@ function stripHTML(sym){
     band.style.left = pos(z0).toFixed(2) + '%';
     band.style.width = Math.max(pos(z1) - pos(z0), 0.8).toFixed(2) + '%';
     const dot = el('b','hdot');
-    dot.style.left = Math.min(Math.max(pos(r[0]), 0), 100).toFixed(2) + '%';
-    track.append(band, dot);
-    row.append(track, el('span','hpx', fmt(r[0])));
+    const pv = Math.min(Math.max(pos(r[0]), 0), 100);
+    dot.style.left = pv.toFixed(2) + '%';
+    const val = el('span','hval', fmt(r[0]));
+    const bl = pos(z0), br = pos(z1);
+    if (pv >= bl && pv <= br){
+      // جوه النطاق: الرقم يقف بره الشريط نفسه، على الجهة اللي فيها مساحة
+      if (bl >= (100 - br)){
+        val.style.right = (100 - bl).toFixed(2) + '%';
+        val.style.paddingRight = '5px';
+      } else {
+        val.style.left = br.toFixed(2) + '%';
+        val.style.paddingLeft = '5px';
+      }
+    } else {
+      let side = pv < (bl + br) / 2 ? 'left' : 'right';
+      if (pv < 18) side = 'right';
+      if (pv > 82) side = 'left';
+      if (side === 'left'){ val.style.right = (100 - pv).toFixed(2) + '%'; val.style.paddingRight = '6px'; }
+      else { val.style.left = pv.toFixed(2) + '%'; val.style.paddingLeft = '6px'; }
+    }
+    track.append(band, dot, val);
+    row.append(track);
     wrap.append(row);
   }
   const ax = el('div','haxis');
