@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الثلاثيني — محو أمية المتداولين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0a14; --surface:#171125; --surface2:#1f1730; --line:#2c2242;
+  --ink:#f4effd; --ink2:#b9aed2; --ink3:#7d719a;
+  --purple:#8b5cf6; --purple-soft:#2a1f45;
+  --gold:#f6c453; --green:#4ade80; --red:#ff7a7a;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 500px at 80% -10%, rgba(139,92,246,.22), transparent 60%),
+    radial-gradient(700px 400px at 10% 0%, rgba(246,196,83,.08), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:'Cairo',-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+  font-size:15px; line-height:1.6;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:960px;margin:0 auto;padding:22px 16px 48px}
+.brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink2)}
+.brand i{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+h1{font-size:30px;line-height:1.25;margin:10px 0 6px;font-weight:800;letter-spacing:-.01em}
+.sub{margin:0;color:var(--ink2);font-size:13px}
+.session{display:inline-block;margin-top:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--gold);background:rgba(246,196,83,.07)}
+.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tabs a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);text-decoration:none;font-size:13px;font-weight:600}
+.tabs a.on{background:var(--purple-soft);border-color:var(--purple);color:var(--ink)}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.counts div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;text-align:center}
+.counts b{display:block;font-size:24px;font-weight:800;color:var(--gold);line-height:1.2}
+.counts span{font-size:12px;color:var(--ink2)}
+h2.sec{font-size:17px;font-weight:800;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 18px 40px -28px #000}
+.card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-head h2{font-size:15px;margin:0;font-weight:800;line-height:1.4;flex:1 1 100%;order:2}
+.card-head .sym{order:1;font-size:12px;padding:3px 9px}
+.sym{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--surface2);color:var(--ink2);font-size:11px;letter-spacing:.06em;direction:ltr}
+.price-row{display:flex;align-items:baseline;gap:8px;margin-top:12px;flex-wrap:wrap}
+.price{font-size:26px;font-weight:800;color:var(--gold);line-height:1;letter-spacing:-.01em}
+.cur{font-size:12px;color:var(--ink2)}
+.verdict{font-size:15px;font-weight:800;color:var(--gold)}
+.badge{margin-inline-start:auto;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.badge.inside{color:var(--green);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.badge.above{color:#ffb4b4;border-color:rgba(255,122,122,.3);background:rgba(255,122,122,.07)}
+.badge.below{color:#9fd6ff;border-color:rgba(120,180,255,.3);background:rgba(120,180,255,.07)}
+dl.facts{margin:14px 0 0;display:grid;grid-template-columns:1fr auto;gap:0}
+dl.facts dt,dl.facts dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+dl.facts dt{color:var(--ink2)}
+dl.facts dd{text-align:left;font-weight:600;direction:rtl;font-variant-numeric:normal}
+dl.facts dt:last-of-type,dl.facts dd:last-of-type{border-bottom:0}
+.st-top{margin-top:10px;font-size:12px;color:var(--green)}
+.warn{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,122,122,.08);border:1px solid rgba(255,122,122,.28);font-size:12.5px;color:#ffc9c9}
+.warn b{display:block;margin-bottom:3px;color:#ffb4b4}
+.note{margin-top:14px;font-size:13px;color:var(--ink2)}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);line-height:1.8}
+footer b{color:var(--ink2);font-weight:600}
+@media (min-width:720px){
+  .grid{grid-template-columns:1fr 1fr}
+  h1{font-size:34px}
+}
+@media (max-width:420px){
+  h1{font-size:26px}
+  .price{font-size:23px}
+  .badge{margin-inline-start:0}
+  .counts b{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><i></i>محو أمية المتداولين</div>
+  <h1>الثلاثيني</h1>
+  <p class="sub">٣١ سهم من مكونات مؤشر الثلاثيني، كل واحد بنطاقه من البيانات وجلسته الأخيرة، وبالمقارنة مع نطاقاتك التلاتة.</p>
+  <span class="session">إغلاق الخميس ١٧ ديسمبر ٢٠٢٦</span>
+
+  <nav class="tabs">
+    <a href="./">نطاق المضاربة</a>
+    <a class="on" href="./thirty.html">الثلاثيني</a>
+  </nav>
+
+  <div class="counts">
+    <div><b>١٨</b><span>فوق الزون</span></div>
+    <div><b>١٠</b><span>جوّه الزون</span></div>
+    <div><b>٣</b><span>من غير نطاق</span></div>
+  </div>
+  <h2 class="sec">فوق الزون (١٨ سهم)</h2>
+  <div class="grid">
+      <article class="card st">
+        <div class="card-head"><span class="sym">COMI</span><h2>البنك التجاري الدولي -مصر (سى اى بى )</h2></div>
+        <div class="price-row"><span class="price">126.47</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 0.87٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>122.10 إلى 125.38</dd>
+          <dt>جلسة الخميس</dt><dd>122.22 إلى 126.47</dd>
+          <dt>عرضها</dt><dd>3.48٪</dd>
+          <dt>المعتاد</dt><dd>1.55٪</dd>
+        </dl>
+        <div class="st-top">قفل على أعلى سعر في الجلسة</div>
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">TMGH</span><h2>مجموعة طلعت مصطفى القابضة</h2></div>
+        <div class="price-row"><span class="price">83.80</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 6.21٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>76.60 إلى 78.90</dd>
+          <dt>جلسة الخميس</dt><dd>81.99 إلى 83.80</dd>
+          <dt>عرضها</dt><dd>2.21٪</dd>
+          <dt>المعتاد</dt><dd>2.39٪</dd>
+        </dl>
+        <div class="st-top">قفل على أعلى سعر في الجلسة</div>
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">ETEL</span><h2>المصرية للاتصالات</h2></div>
+        <div class="price-row"><span class="price">143.00</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 10.19٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>126.00 إلى 129.78</dd>
+          <dt>جلسة الخميس</dt><dd>137.00 إلى 143.00</dd>
+          <dt>عرضها</dt><dd>4.38٪</dd>
+          <dt>المعتاد</dt><dd>3.12٪</dd>
+        </dl>
+        <div class="st-top">قفل على أعلى سعر في الجلسة</div>
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">FWRY</span><h2>فوري لتكنولوجيا البنوك والمدفوعات الالكترونية</h2></div>
+        <div class="price-row"><span class="price">17.90</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 4.38٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>16.65 إلى 17.15</dd>
+          <dt>جلسة الخميس</dt><dd>17.04 إلى 18.70</dd>
+          <dt>عرضها</dt><dd>9.74٪</dd>
+          <dt>المعتاد</dt><dd>2.88٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">EFIH</span><h2>اي فاينانس للاستثمارات المالية والرقمية</h2></div>
+        <div class="price-row"><span class="price">23.85</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 0.63٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>23.01 إلى 23.70</dd>
+          <dt>جلسة الخميس</dt><dd>23.25 إلى 23.89</dd>
+          <dt>عرضها</dt><dd>2.75٪</dd>
+          <dt>المعتاد</dt><dd>2.56٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">EAST</span><h2>الشرقية - ايسترن كومباني</h2></div>
+        <div class="price-row"><span class="price">33.11</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.73٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>31.60 إلى 32.55</dd>
+          <dt>جلسة الخميس</dt><dd>32.76 إلى 33.50</dd>
+          <dt>عرضها</dt><dd>2.26٪</dd>
+          <dt>المعتاد</dt><dd>2.70٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">ABUK</span><h2>ابوقير للاسمدة والصناعات الكيماوية</h2></div>
+        <div class="price-row"><span class="price">68.90</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 0.03٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>66.87 إلى 68.88</dd>
+          <dt>جلسة الخميس</dt><dd>68.01 إلى 69.80</dd>
+          <dt>عرضها</dt><dd>2.63٪</dd>
+          <dt>المعتاد</dt><dd>2.41٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">HRHO</span><h2>مجموعة اي اف جي القابضة</h2></div>
+        <div class="price-row"><span class="price">24.88</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 5.39٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>22.92 إلى 23.61</dd>
+          <dt>جلسة الخميس</dt><dd>24.31 إلى 24.95</dd>
+          <dt>عرضها</dt><dd>2.63٪</dd>
+          <dt>المعتاد</dt><dd>3.17٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">ADIB</span><h2>مصرف أبو ظبي الأسلامي- مصر</h2></div>
+        <div class="price-row"><span class="price">46.25</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.45٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>44.26 إلى 45.59</dd>
+          <dt>جلسة الخميس</dt><dd>44.32 إلى 46.25</dd>
+          <dt>عرضها</dt><dd>4.35٪</dd>
+          <dt>المعتاد</dt><dd>2.25٪</dd>
+        </dl>
+        <div class="st-top">قفل على أعلى سعر في الجلسة</div>
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">CCAP</span><h2>القلعة للاستثمارات المالية</h2></div>
+        <div class="price-row"><span class="price">5.55</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 2.83٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>5.24 إلى 5.40</dd>
+          <dt>جلسة الخميس</dt><dd>5.49 إلى 5.60</dd>
+          <dt>عرضها</dt><dd>2.00٪</dd>
+          <dt>المعتاد</dt><dd>3.11٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">EFID</span><h2>ايديتا للصناعات الغذائية</h2></div>
+        <div class="price-row"><span class="price">21.60</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 11.49٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>18.81 إلى 19.37</dd>
+          <dt>جلسة الخميس</dt><dd>20.77 إلى 21.65</dd>
+          <dt>عرضها</dt><dd>4.24٪</dd>
+          <dt>المعتاد</dt><dd>3.25٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">ALCN</span><h2>الاسكندرية لتداول الحاويات والبضائع</h2></div>
+        <div class="price-row"><span class="price">29.22</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.39٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>27.98 إلى 28.82</dd>
+          <dt>جلسة الخميس</dt><dd>27.98 إلى 29.35</dd>
+          <dt>عرضها</dt><dd>4.90٪</dd>
+          <dt>المعتاد</dt><dd>2.78٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">ORHD</span><h2>اوراسكوم للتنمية مصر</h2></div>
+        <div class="price-row"><span class="price">10.00</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.98٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>9.52 إلى 9.81</dd>
+          <dt>جلسة الخميس</dt><dd>9.79 إلى 10.06</dd>
+          <dt>عرضها</dt><dd>2.76٪</dd>
+          <dt>المعتاد</dt><dd>2.96٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">SKPC</span><h2>سيدى كرير للبتروكيماويات - سيدبك</h2></div>
+        <div class="price-row"><span class="price">14.42</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.08٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>13.85 إلى 14.27</dd>
+          <dt>جلسة الخميس</dt><dd>14.29 إلى 14.48</dd>
+          <dt>عرضها</dt><dd>1.33٪</dd>
+          <dt>المعتاد</dt><dd>2.36٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">CLHO</span><h2>شركة مستشفي كليوباترا</h2></div>
+        <div class="price-row"><span class="price">12.20</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 0.63٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>11.77 إلى 12.12</dd>
+          <dt>جلسة الخميس</dt><dd>11.80 إلى 12.20</dd>
+          <dt>عرضها</dt><dd>3.39٪</dd>
+          <dt>المعتاد</dt><dd>3.42٪</dd>
+        </dl>
+        <div class="st-top">قفل على أعلى سعر في الجلسة</div>
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">EMFD</span><h2>إعمار مصر للتنمية</h2></div>
+        <div class="price-row"><span class="price">12.00</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.31٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>11.50 إلى 11.85</dd>
+          <dt>جلسة الخميس</dt><dd>11.70 إلى 12.00</dd>
+          <dt>عرضها</dt><dd>2.56٪</dd>
+          <dt>المعتاد</dt><dd>2.53٪</dd>
+        </dl>
+        <div class="st-top">قفل على أعلى سعر في الجلسة</div>
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">RAYA</span><h2>راية القابضة للأستثمارات المالية</h2></div>
+        <div class="price-row"><span class="price">5.66</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.20٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>5.43 إلى 5.59</dd>
+          <dt>جلسة الخميس</dt><dd>5.43 إلى 5.68</dd>
+          <dt>عرضها</dt><dd>4.60٪</dd>
+          <dt>المعتاد</dt><dd>4.83٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">RMDA</span><h2>العاشر من رمضان للصناعات الدوائية والمستحضرات تشخيصية-راميدا</h2></div>
+        <div class="price-row"><span class="price">4.80</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 0.22٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>4.65 إلى 4.79</dd>
+          <dt>جلسة الخميس</dt><dd>4.73 إلى 4.83</dd>
+          <dt>عرضها</dt><dd>2.11٪</dd>
+          <dt>المعتاد</dt><dd>2.52٪</dd>
+        </dl>
+        
+      </article>
+  </div>
+  <h2 class="sec">جوّه الزون (١٠ سهم)</h2>
+  <div class="grid">
+      <article class="card st">
+        <div class="card-head"><span class="sym">MFPC</span><h2>مصر لإنتاج الأسمدة - موبكو</h2></div>
+        <div class="price-row"><span class="price">35.17</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>34.65 إلى 35.69</dd>
+          <dt>جلسة الخميس</dt><dd>35.00 إلى 35.59</dd>
+          <dt>عرضها</dt><dd>1.69٪</dd>
+          <dt>المعتاد</dt><dd>3.01٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">PHDC</span><h2>بالم هيلز للتعمير</h2></div>
+        <div class="price-row"><span class="price">10.86</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>10.68 إلى 11.00</dd>
+          <dt>جلسة الخميس</dt><dd>10.79 إلى 10.99</dd>
+          <dt>عرضها</dt><dd>1.85٪</dd>
+          <dt>المعتاد</dt><dd>3.28٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">GBCO</span><h2>جى بى كوربوريشن</h2></div>
+        <div class="price-row"><span class="price">18.01</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>17.85 إلى 18.39</dd>
+          <dt>جلسة الخميس</dt><dd>17.85 إلى 18.66</dd>
+          <dt>عرضها</dt><dd>4.54٪</dd>
+          <dt>المعتاد</dt><dd>3.16٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">AMOC</span><h2>الاسكندرية للزيوت المعدنية</h2></div>
+        <div class="price-row"><span class="price">10.50</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>10.48 إلى 10.79</dd>
+          <dt>جلسة الخميس</dt><dd>10.48 إلى 10.73</dd>
+          <dt>عرضها</dt><dd>2.39٪</dd>
+          <dt>المعتاد</dt><dd>3.07٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">BTFH</span><h2>بلتون القابضة</h2></div>
+        <div class="price-row"><span class="price">2.04</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>2.01 إلى 2.07</dd>
+          <dt>جلسة الخميس</dt><dd>2.01 إلى 2.08</dd>
+          <dt>عرضها</dt><dd>3.48٪</dd>
+          <dt>المعتاد</dt><dd>2.91٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">EGAL</span><h2>مصر للالومنيوم</h2></div>
+        <div class="price-row"><span class="price">269.73</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>265.01 إلى 272.96</dd>
+          <dt>جلسة الخميس</dt><dd>268.05 إلى 271.59</dd>
+          <dt>عرضها</dt><dd>1.32٪</dd>
+          <dt>المعتاد</dt><dd>2.20٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">ISPH</span><h2>ابن سينا فارما</h2></div>
+        <div class="price-row"><span class="price">9.21</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>9.04 إلى 9.31</dd>
+          <dt>جلسة الخميس</dt><dd>9.04 إلى 9.23</dd>
+          <dt>عرضها</dt><dd>2.10٪</dd>
+          <dt>المعتاد</dt><dd>3.10٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">HELI</span><h2>مصر الجديدة للاسكان والتعمير</h2></div>
+        <div class="price-row"><span class="price">6.00</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>5.85 إلى 6.03</dd>
+          <dt>جلسة الخميس</dt><dd>5.88 إلى 6.04</dd>
+          <dt>عرضها</dt><dd>2.72٪</dd>
+          <dt>المعتاد</dt><dd>3.76٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">MCQE</span><h2>مصر للاسمنت - قنا</h2></div>
+        <div class="price-row"><span class="price">163.57</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>160.03 إلى 164.83</dd>
+          <dt>جلسة الخميس</dt><dd>162.00 إلى 165.60</dd>
+          <dt>عرضها</dt><dd>2.22٪</dd>
+          <dt>المعتاد</dt><dd>2.78٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">JUFO</span><h2>جهينة للصناعات الغذائية</h2></div>
+        <div class="price-row"><span class="price">19.85</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>19.54 إلى 20.13</dd>
+          <dt>جلسة الخميس</dt><dd>19.54 إلى 20.48</dd>
+          <dt>عرضها</dt><dd>4.81٪</dd>
+          <dt>المعتاد</dt><dd>2.56٪</dd>
+        </dl>
+        
+      </article>
+  </div>
+  <h2 class="sec">من غير نطاق في البيانات (٣)</h2>
+  <div class="grid">
+      <article class="card st">
+        <div class="card-head"><span class="sym">ORAS</span><h2>اوراسكوم كونستراكشون بي ال سي</h2></div>
+        <div class="price-row"><span class="price">705.00</span><span class="cur">جنيه</span><span class="badge ">مفيش نطاق</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>مفيش في البيانات</dd>
+          <dt>جلسة الخميس</dt><dd>705.00 إلى 715.00</dd>
+          <dt>عرضها</dt><dd>1.42٪</dd>
+          <dt>المعتاد</dt><dd>0.57٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">VLMR</span><h2>فالمور القابضة للاستثمار</h2></div>
+        <div class="price-row"><span class="price">0.620</span><span class="cur">جنيه</span><span class="badge ">مفيش نطاق</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>مفيش في البيانات</dd>
+          <dt>جلسة الخميس</dt><dd>0.620 إلى 0.622</dd>
+          <dt>عرضها</dt><dd>0.32٪</dd>
+          <dt>المعتاد</dt><dd>0.62٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">VLMRA</span><h2>فالمور القابضة للاستثماربالجنية</h2></div>
+        <div class="price-row"><span class="price">23.70</span><span class="cur">جنيه</span><span class="badge ">مفيش نطاق</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>مفيش في البيانات</dd>
+          <dt>جلسة الخميس</dt><dd>23.43 إلى 23.83</dd>
+          <dt>عرضها</dt><dd>1.71٪</dd>
+          <dt>المعتاد</dt><dd>2.34٪</dd>
+        </dl>
+        
+      </article>
+  </div>
+  <h2 class="sec">نطاقاتك التلاتة مقابل البيانات</h2>
+  <div class="grid">
+      <article class="card st">
+        <div class="card-head"><span class="sym">ORHD</span><h2>اوراسكوم للتنمية مصر</h2></div>
+        <div class="price-row"><span class="verdict">يطابق</span></div>
+        <dl class="facts">
+          <dt>نطاقك</dt><dd>9.80 إلى 10.10</dd>
+          <dt>جلسة الخميس</dt><dd>9.79 إلى 10.06</dd>
+          <dt>عرض نطاقك</dt><dd>3.06٪</dd>
+          <dt>عرض الجلسة</dt><dd>2.76٪</dd>
+          <dt>المدى المعتاد</dt><dd>2.96٪</dd>
+          <dt>الإغلاق</dt><dd>10.00</dd>
+        </dl>
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">FWRY</span><h2>فوري لتكنولوجيا البنوك والمدفوعات الالكترونية</h2></div>
+        <div class="price-row"><span class="verdict">ما يطابقش</span></div>
+        <dl class="facts">
+          <dt>نطاقك</dt><dd>17.20 إلى 17.60</dd>
+          <dt>جلسة الخميس</dt><dd>17.04 إلى 18.70</dd>
+          <dt>عرض نطاقك</dt><dd>2.33٪</dd>
+          <dt>عرض الجلسة</dt><dd>9.74٪</dd>
+          <dt>المدى المعتاد</dt><dd>2.88٪</dd>
+          <dt>الإغلاق</dt><dd>17.90</dd>
+        </dl>
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">SCEM</span><h2>اسمنت سيناء</h2></div>
+        <div class="price-row"><span class="verdict">القاع مطابق</span></div>
+        <dl class="facts">
+          <dt>نطاقك</dt><dd>82.50 إلى 87.00</dd>
+          <dt>جلسة الخميس</dt><dd>82.50 إلى 86.00</dd>
+          <dt>عرض نطاقك</dt><dd>5.45٪</dd>
+          <dt>عرض الجلسة</dt><dd>4.24٪</dd>
+          <dt>المدى المعتاد</dt><dd>3.53٪</dd>
+          <dt>الإغلاق</dt><dd>84.00</dd>
+        </dl>
+      </article>
+  </div>
+  <h2 class="sec">اللي بره المؤشر من تريداتك</h2>
+  <div class="grid">
+      <article class="card st">
+        <div class="card-head"><span class="sym">SCEM</span><h2>اسمنت سيناء</h2></div>
+        <div class="price-row"><span class="price">84.00</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.31٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>80.50 إلى 82.92</dd>
+          <dt>جلسة الخميس</dt><dd>82.50 إلى 86.00</dd>
+          <dt>عرضها</dt><dd>4.24٪</dd>
+          <dt>المعتاد</dt><dd>3.53٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">HDBK</span><h2>بنك التعمير والاسكان</h2></div>
+        <div class="price-row"><span class="price">93.11</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>91.50 إلى 94.25</dd>
+          <dt>جلسة الخميس</dt><dd>91.50 إلى 93.50</dd>
+          <dt>عرضها</dt><dd>2.19٪</dd>
+          <dt>المعتاد</dt><dd>3.10٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">AMIA</span><h2>الملتقي العربي للاستثمارات</h2></div>
+        <div class="price-row"><span class="price">14.30</span><span class="cur">جنيه</span><span class="badge inside">جوّه الزون</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>14.25 إلى 14.68</dd>
+          <dt>جلسة الخميس</dt><dd>14.25 إلى 14.85</dd>
+          <dt>عرضها</dt><dd>4.21٪</dd>
+          <dt>المعتاد</dt><dd>3.83٪</dd>
+        </dl>
+        
+      </article>
+      <article class="card st">
+        <div class="card-head"><span class="sym">EGTS</span><h2>المصرية للمنتجعات السياحية</h2></div>
+        <div class="price-row"><span class="price">11.46</span><span class="cur">جنيه</span><span class="badge above">فوق الزون 1.06٪</span></div>
+        <dl class="facts">
+          <dt>الزون</dt><dd>11.01 إلى 11.34</dd>
+          <dt>جلسة الخميس</dt><dd>11.01 إلى 11.58</dd>
+          <dt>عرضها</dt><dd>5.18٪</dd>
+          <dt>المعتاد</dt><dd>5.15٪</dd>
+        </dl>
+        
+      </article>
+  </div>
+
+  <div class="warn"><b>اللي بره المؤشر</b>اسمنت سيناء وبنك التعمير والملتقي والمصرية للمنتجعات مش من مكونات المؤشر الثلاثيني في قوايم البورصة المنشورة، وعرضهم فوق للعلم بس.</div>
+
+  <p class="note">الزون من آخر ٣٠ جلسة، وجلسة الخميس هي أقل وأعلى سعر في الجلسة، والمعتاد هو وسيط مدى الجلسة على ٣٠ جلسة. كل الأرقام من إغلاق جلسة الخميس ١٧ ديسمبر ٢٠٢٦، من غير أي تقدير.</p>
+
+  <footer>
+    <b>محو أمية المتداولين</b> · الصفحة بتوصف نطاقات ومواضع السعر، مش توصية بشراء أو بيع. الاستثمار في البورصة فيه مخاطرة.
+  </footer>
+</div>
+</body>
+</html>
