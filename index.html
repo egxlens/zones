@@ -105,7 +105,7 @@ footer b{color:var(--ink2);font-weight:600}
 .hkey i{display:inline-block;width:9px;height:9px;border-radius:2px}
 .hkey .kz{background:rgba(139,92,246,.55);border:1px solid rgba(139,92,246,.8)}
 .hkey .kp{background:var(--gold);border-radius:50%;width:8px;height:8px;margin-inline-start:6px}
-.hrow{display:flex;align-items:center;gap:6px;height:19px}
+.hrow{display:flex;align-items:center;gap:6px;height:17px}
 .hdate{flex:0 0 46px;font-size:10.5px;color:var(--ink3);white-space:nowrap;line-height:1}
 .htrack{position:relative;flex:1 1 auto;height:100%;direction:ltr}
 .htrack:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line);transform:translateY(-50%)}
@@ -347,6 +347,10 @@ updateHistLine();
 loadHist();
 window.__ZONES_HIST = window.__ZONES_HIST || 'baked';
 
+function arNum(n){
+  return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+}
+
 function shortDate(iso){
   const p = String(iso || '').split('-');
   if (p.length !== 3) return '';
@@ -357,7 +361,7 @@ function shortDate(iso){
 function stripHTML(sym){
   const h = HIST && HIST.s && HIST.s[sym];
   if (!h || !h.length) return null;
-  const rows = h.slice(-10);
+  const rows = h.slice(-30);
   let lo = Infinity, hi = -Infinity;
   rows.forEach(r => { lo = Math.min(lo, r[1], r[3]); hi = Math.max(hi, r[2], r[4]); });
   if (!isFinite(lo) || !isFinite(hi) || hi <= lo) return null;
@@ -366,7 +370,7 @@ function stripHTML(sym){
   const pos = v => (v - loP) / span * 100;
   const wrap = el('div','hist');
   const head = el('div','hist-h');
-  head.append(el('b','','آخر ١٠ جلسات'));
+  head.append(el('b','', 'آخر ' + arNum(rows.length) + ' ' + (rows.length <= 10 ? 'جلسات' : 'جلسة')));
   const key = el('span','hkey');
   key.innerHTML = '<i class="kz"></i>الزون<i class="kp"></i>الإغلاق';
   head.append(key);
@@ -439,7 +443,7 @@ function normalizeHist(j){
     const good = [];
     j.stocks.forEach(x => {
       if (!x || !Array.isArray(x.sessions) || x.sessions.length < 2) return;
-      const rows = x.sessions.slice().sort((a,b) => String(a.date) < String(b.date) ? -1 : 1).slice(-10);
+      const rows = x.sessions.slice().sort((a,b) => String(a.date) < String(b.date) ? -1 : 1).slice(-30);
       const ok = rows.every(r => r && isFinite(r.close) && r.zone && isFinite(r.zone.from) && isFinite(r.zone.to));
       if (!ok) return;
       good.push({ sym: x.symbol, rows });
@@ -454,7 +458,7 @@ function normalizeHist(j){
     });
     return Object.keys(out.s).length ? out : null;
   }
-  if (Array.isArray(j.d) && j.s) return { d: j.d.slice(-10), s: j.s };
+  if (Array.isArray(j.d) && j.s) return { d: j.d.slice(-30), s: j.s };
   return null;
 }
 
