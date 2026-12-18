@@ -379,8 +379,8 @@ function ladderHTML(sym, price){
   const L = HIST && HIST.l && HIST.l[sym];
   if (!L || !isFinite(price)) return null;
   const eps = Math.abs(price) * 1e-6;
-  const res = (L.r || []).filter(x => x[0] > price + eps).sort((a,b) => b[0] - a[0]).slice(0, 5);
-  const sup = (L.s || []).filter(x => x[0] < price - eps).sort((a,b) => b[0] - a[0]).slice(0, 5);
+  const res = (L.r || []).filter(x => x[0] > price + eps).sort((a,b) => b[0] - a[0]);
+  const sup = (L.s || []).filter(x => x[0] < price - eps).sort((a,b) => b[0] - a[0]);
   if (!res.length && !sup.length) return null;
   const wrap = el('div','lad');
   wrap.append(el('div','lad-h','المستويات في آخر ٣٠ جلسة'));
@@ -391,7 +391,7 @@ function ladderHTML(sym, price){
     if (x[2]) r.append(el('span','lt', arNum(x[2]) + ' ' + touchWord(x[2])));
     return r;
   };
-  res.slice().reverse().forEach(x => wrap.append(mkRow(x, 'res')));
+  res.forEach(x => wrap.append(mkRow(x, 'res')));
   wrap.append(el('div','lad-side','مقاومة'));
   if (!res.length) wrap.append(el('div','lad-empty','مفيش مقاومة فوق السعر في آخر ٣٠ جلسة'));
   const px = el('div','lrow px');
