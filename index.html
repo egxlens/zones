@@ -289,9 +289,10 @@ function resultCard(o){
     ? 'السهم جوّه الزون دلوقتي، يعني في منطقة المضاربة.'
     : (o.below ? 'عشان يدخل الزون، السهم محتاج يطلع ' + pct(o.rise) + ' من سعره الحالي.'
                : 'عشان يرجع للزون، السهم محتاج ينزل ' + pct(o.drop) + ' من سعره الحالي.'));
-  card.append(head, priceRow, band(o), dl, note);
+  card.append(head, priceRow, band(o));
   const ladder = ladderHTML(o.s.s, o.s.p);
   if (ladder) card.append(ladder);
+  card.append(dl, note);
   const strip = stripHTML(o.s.s);
   if (strip) card.append(strip);
   if (o.gap > 25){
@@ -390,7 +391,7 @@ function ladderHTML(sym, price){
     if (x[2]) r.append(el('span','lt', arNum(x[2]) + ' ' + touchWord(x[2])));
     return r;
   };
-  res.forEach(x => wrap.append(mkRow(x, 'res')));
+  res.slice().reverse().forEach(x => wrap.append(mkRow(x, 'res')));
   wrap.append(el('div','lad-side','مقاومة'));
   if (!res.length) wrap.append(el('div','lad-empty','مفيش مقاومة فوق السعر في آخر ٣٠ جلسة'));
   const px = el('div','lrow px');
