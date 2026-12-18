@@ -495,7 +495,7 @@ function drawStrip(wrap, sym){
   wrap.append(head);
 
   const ctl = el('div','hctl');
-  [['٣٠', 30], ['٦٠', 60], ['الكل', 'all']].forEach(([t, v]) => {
+  [['آخر ٣٠', 30], ['آخر ٦٠', 60], ['الكل', 'all']].forEach(([t, v]) => {
     const b = el('button','hbtn' + (WIN === v ? ' on' : ''), t);
     b.type = 'button';
     b.addEventListener('click', () => { if (WIN === v) return; WIN = v; drawStrip(wrap, sym); });
