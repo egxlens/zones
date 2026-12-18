@@ -111,6 +111,7 @@ footer b{color:var(--ink2);font-weight:600}
 .lrow.px{background:rgba(246,196,83,.08);border-radius:8px;padding:6px 8px;border-bottom:0;margin:4px 0}
 .lrow.px .lp{color:var(--gold)}
 .lrow.px .lt{color:var(--gold);font-size:11.5px}
+.lad-side{font-size:10.5px;color:var(--ink3);letter-spacing:.02em;padding:3px 0 2px}
 .lad-empty{font-size:11.5px;color:var(--ink3);padding:5px 0}
 .histline{margin-top:10px;font-size:12px;color:var(--ink3);line-height:1.7}
 .hist{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
@@ -281,8 +282,6 @@ function resultCard(o){
   const dl = el('dl','facts');
   const rows = [
     ['زون المضاربة', zoneWords(o)],
-    ['أقرب مستوى فوق السعر', o.inside ? fmt(o.high) + ' · ' + pct((o.high - o.s.p)/o.s.p*100) : (o.above === null ? 'مفيش' : fmt(o.above))],
-    ['أقرب مستوى تحت السعر', o.inside ? fmt(o.low) + ' · ' + pct((o.s.p - o.low)/o.s.p*100) : (o.belowEdge === null ? 'مفيش' : fmt(o.belowEdge))],
     ['أقل زون عنده', fmt(o.low) + ' — تحته مفيش دعم']
   ];
   rows.forEach(([k,v]) => { dl.append(el('dt','',k), el('dd','',v)); });
@@ -392,12 +391,14 @@ function ladderHTML(sym, price){
     return r;
   };
   res.forEach(x => wrap.append(mkRow(x, 'res')));
+  wrap.append(el('div','lad-side','مقاومة'));
   if (!res.length) wrap.append(el('div','lad-empty','مفيش مقاومة فوق السعر في آخر ٣٠ جلسة'));
   const px = el('div','lrow px');
   px.append(el('span','lp', fmt(price)), el('span','lt','السعر الحالي'));
   wrap.append(px);
-  sup.forEach(x => wrap.append(mkRow(x, 'sup')));
+  wrap.append(el('div','lad-side','دعم'));
   if (!sup.length) wrap.append(el('div','lad-empty','مفيش دعم تحت السعر في آخر ٣٠ جلسة'));
+  sup.forEach(x => wrap.append(mkRow(x, 'sup')));
   return wrap;
 }
 
