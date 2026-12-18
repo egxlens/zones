@@ -597,16 +597,19 @@ function chartNode(d, sym){
     (lv.r || []).forEach(v => { if (v[3]) { const c = chips.find(q => Math.abs(q.v - v[0]) < 1e-9); if (c) c.zone = true; } });
     (lv.s || []).forEach(v => { if (v[3]) { const c = chips.find(q => Math.abs(q.v - v[0]) < 1e-9); if (c) c.zone = true; } });
   }
-  chips.sort((a, b) => a.y0 - b.y0);
+  // الأرقام بتترتب بسعرها: اللي فوق السعر يفضل فوقه واللي تحته يفضل تحته، مهما زحمت المستويات
   const pxChip = chips.find(c => c.kind === 'px');
-  const placed = [];
-  if (pxChip){ pxChip.y = pxChip.y0; placed.push(pxChip); }   // السعر يقف على خطه بالظبط
-  chips.forEach(c => {
-    if (c === pxChip) return;
-    c.y = c.y0;
-    placed.forEach(p => { if (Math.abs(c.y - p.y) < 16) c.y = c.y0 < p.y0 ? p.y - 16 : p.y + 16; });
-    placed.push(c);
-  });
+  pxChip.y = pxChip.y0;                                   // السعر يقف على خطه بالظبط
+  const above = chips.filter(c => c !== pxChip && c.v > pxChip.v).sort((a, b) => a.y0 - b.y0);
+  const below = chips.filter(c => c !== pxChip && c.v < pxChip.v).sort((a, b) => a.y0 - b.y0);
+  let limit = pxChip.y - 16;
+  for (let i = above.length - 1; i >= 0; i--){ const c = above[i]; c.y = Math.min(c.y0, limit); limit = c.y - 16; }
+  let limit2 = pxChip.y + 16;
+  below.forEach(c => { c.y = Math.max(c.y0, limit2); limit2 = c.y + 16; });
+  let top = 6;
+  above.forEach(c => { if (c.y < top){ c.y = top; } top = c.y + 16; });
+  let bot = H - 14;
+  for (let i = below.length - 1; i >= 0; i--){ const c = below[i]; if (c.y > bot){ c.y = bot; } bot = c.y - 16; }
   chips.forEach(c => {
     const t = el('span','hlbl' + (c.kind === 'px' ? ' px' : '') + (c.zone ? ' z' : ''), fmt(c.v));
     t.style.top = c.y.toFixed(1) + 'px';
