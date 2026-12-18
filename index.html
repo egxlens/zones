@@ -518,7 +518,7 @@ function drawStrip(wrap, sym){
   }
 
   const rows = d.rows;
-  wrap.classList.toggle('long', rows.length > 60);
+  wrap.classList.toggle('long', rows.length > 30);
   let lo = Infinity, hi = -Infinity;
   rows.forEach(r => {
     lo = Math.min(lo, r[1], r[0]); hi = Math.max(hi, r[2], r[0]);
@@ -581,15 +581,19 @@ function updateHistLine(){
   if (!s) return;
   let last = 0, ever = 0, n = 0;
   for (const sym in s){
-    const rows = s[sym];
-    if (!rows || rows.length < 2) continue;
+    const all = s[sym];
+    if (!all || all.length < 2) continue;
+    const rows = all.slice(-10);
     n++;
     let moved = false;
     for (let i = 1; i < rows.length; i++){
-      if (Math.abs(rows[i][3] - rows[i-1][3]) > 1e-9){ moved = true; break; }
+      const a = rows[i-1][3], b = rows[i][3];
+      if (a == null || b == null) continue;
+      if (Math.abs(b - a) > 1e-9){ moved = true; break; }
     }
     if (moved) ever++;
-    if (Math.abs(rows[rows.length-1][3] - rows[rows.length-2][3]) > 1e-9) last++;
+    const L = all[all.length-1][3], P = all[all.length-2][3];
+    if (L != null && P != null && Math.abs(L - P) > 1e-9) last++;
   }
   if (!n) return;
   box.textContent = last + ' سهم غيّر قاعه في آخر جلسة، و' + ever + ' سهم اتحرك قاعهم مرة على الأقل في آخر 10 جلسات.';
@@ -601,8 +605,8 @@ function normalizeHist(j){
     const good = [];
     j.stocks.forEach(x => {
       if (!x || !Array.isArray(x.sessions) || x.sessions.length < 2) return;
-      const rows = x.sessions.slice().sort((a,b) => String(a.date) < String(b.date) ? -1 : 1).slice(-30);
-      const ok = rows.every(r => r && isFinite(r.close) && r.zone && isFinite(r.zone.from) && isFinite(r.zone.to));
+      const rows = x.sessions.slice().sort((a,b) => String(a.date) < String(b.date) ? -1 : 1).slice(-60);
+      const ok = rows.every(r => r && isFinite(r.close) && isFinite(r.low) && isFinite(r.high) && (!r.zone || (isFinite(r.zone.from) && isFinite(r.zone.to))));
       if (!ok) return;
       good.push({ sym: x.symbol, rows: rows, ladder: x.ladder || null });
     });
@@ -621,7 +625,7 @@ function normalizeHist(j){
     good.forEach(g => {
       if (g.rows.length !== dates.length) return;
       if (g.rows.some((r,i) => r.date !== dates[i])) return;
-      out.s[g.sym] = g.rows.map(r => [r.close, r.low, r.high, r.zone.from, r.zone.to]);
+      out.s[g.sym] = g.rows.map(r => [r.close, r.low, r.high, r.zone ? r.zone.from : null, r.zone ? r.zone.to : null]);
     });
     return Object.keys(out.s).length ? out : null;
   }
