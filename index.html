@@ -128,6 +128,18 @@ footer b{color:var(--ink2);font-weight:600}
 .hzone{position:absolute;top:50%;height:7px;transform:translateY(-50%);background:rgba(139,92,246,.34);border-left:1px solid rgba(139,92,246,.75);border-right:1px solid rgba(139,92,246,.75);border-radius:3px}
 .hdot{position:absolute;top:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--gold);transform:translateY(-50%);box-shadow:0 0 0 2px rgba(13,10,20,.85)}
 .hpx{display:none}
+.hrows{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.hrows-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.hrows-h b{font-size:12px;font-weight:800;color:var(--ink2)}
+.hlevrow{position:relative;height:84px;margin:2px 0 4px}
+.hchip{position:absolute;font-size:9.5px;line-height:1;padding:2px 4px;border-radius:3px;background:rgba(13,10,20,.92);color:var(--ink2);white-space:nowrap;direction:ltr;transform:translateX(-50%)}
+.hchip.px{color:var(--gold);font-weight:800;font-size:10.5px}
+.hchip.z{box-shadow:inset 0 0 0 1px rgba(139,92,246,.65)}
+.hlines{position:absolute;top:0;bottom:0;left:0;right:52px;pointer-events:none;z-index:0}
+.hlv{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(196,190,220,.5)}
+.hlv.px{border-left:1.5px solid var(--gold);opacity:.95}
+.hlist{position:relative}
+.hrow{position:relative;z-index:1}
 .haxis{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:var(--ink3);direction:ltr}
 .hctl{display:flex;align-items:center;gap:6px;margin:0 0 8px}
 .hbtn{font:inherit;font-size:11px;line-height:1;min-width:40px;text-align:center;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink3);cursor:pointer}
@@ -524,8 +536,9 @@ function drawStrip(wrap, sym){
     return;
   }
 
-  wrap.classList.remove('long');
+  wrap.classList.toggle('long', d.rows.length > 30);
   wrap.append(chartNode(d, sym));
+  wrap.append(stripNode(d, sym));
   if (WIN === 'all' && !FULL[sym]) ensureFull(sym, wrap);
 }
 
@@ -633,6 +646,112 @@ function chartNode(d, sym){
     box.append(t);
   });
   return box;
+}
+
+
+// شريط الجلسات تحت الشارت: كل جلسة صف، ونفس المستويات خطوط رأسية على المحور الأفقي
+function stripNode(d, sym){
+  const rows = d.rows, n = rows.length;
+  let lo = Infinity, hi = -Infinity;
+  rows.forEach(r => {
+    lo = Math.min(lo, r[1], r[0]); hi = Math.max(hi, r[2], r[0]);
+    if (r[3] != null && r[4] != null){ lo = Math.min(lo, r[3], r[4]); hi = Math.max(hi, r[3], r[4]); }
+  });
+  const lv = (HIST && HIST.l && HIST.l[sym]) || null;
+  const levels = [];
+  if (lv){
+    (lv.r || []).forEach(v => { if (isFinite(v[0])) levels.push({v: v[0], kind: 'res', zone: !!v[3]}); });
+    (lv.s || []).forEach(v => { if (isFinite(v[0])) levels.push({v: v[0], kind: 'sup', zone: !!v[3]}); });
+  }
+  levels.forEach(L => { lo = Math.min(lo, L.v); hi = Math.max(hi, L.v); });
+  const price = rows[n - 1][0];
+  if (!isFinite(lo) || !isFinite(hi) || hi <= lo){ hi = lo + (Math.abs(lo) * 0.02 || 1); }
+  const padY = (hi - lo) * 0.06;
+  lo -= padY; hi += padY;
+  const pos = v => (v - lo) / (hi - lo) * 100;
+
+  const wrap = el('div','hrows');
+  const head = el('div','hrows-h');
+  head.append(el('b','', 'الجلسات'));
+  const key = el('span','hkey');
+  key.innerHTML = '<i class="kz"></i>الزون<i class="kp"></i>الإغلاق';
+  head.append(key);
+  wrap.append(head);
+
+  // أرقام المستويات فوق الشريط: السعر الأول، وبعدين اللي جنبه، وبس اللي بيسع من غير تداخل
+  const levRow = el('div','hlevrow');
+  const all = levels.concat([{v: price, kind: 'px', zone: false}]);
+  const pxL = all.filter(L => L.kind === 'px');
+  const rest = all.filter(L => L.kind !== 'px').sort((a, b) => Math.abs(a.v - price) - Math.abs(b.v - price));
+  const placed = [];
+  const put = L => {
+    const raw = pos(L.v);
+    const x = Math.max(2, Math.min(98, raw));
+    let k = 0;
+    while (k < 14 && placed.some(q => q.k === k && Math.abs(q.x - x) < 40)) k++;
+    placed.push({x: x, k: k});
+    const chip = el('span','hchip' + (L.kind === 'px' ? ' px' : '') + (L.zone ? ' z' : ''), fmt(L.v));
+    chip.style.left = x.toFixed(2) + '%';
+    chip.style.top = (k * 15) + 'px';
+    chip.style.transform = raw < 8 ? 'translateX(0)' : (raw > 92 ? 'translateX(-100%)' : 'translateX(-50%)');
+    levRow.append(chip);
+  };
+  pxL.forEach(put);
+  rest.sort((a, b) => pos(a.v) - pos(b.v)).forEach(put);
+  const maxK = placed.reduce((m, q) => Math.max(m, q.k), 0);
+  levRow.style.height = ((maxK + 1) * 15 + 4) + 'px';
+  wrap.append(levRow);
+
+  const list = el('div','hlist');
+  const lines = el('div','hlines');
+  levels.concat([{v: price, kind: 'px', zone: false}]).forEach(L => {
+    const ln = el('i','hlv' + (L.kind === 'px' ? ' px' : ''));
+    ln.style.left = pos(L.v).toFixed(2) + '%';
+    lines.append(ln);
+  });
+  list.append(lines);
+
+  for (let i = n - 1; i >= 0; i--){
+    const r = rows[i];
+    const row = el('div','hrow');
+    const dstr = d.dates[i] || '';
+    let dlbl = shortDate(dstr);
+    if (WIN === 'all' && dstr) dlbl += ' ' + dstr.slice(2, 4);
+    row.append(el('span','hdate', dlbl));
+    const track = el('div','htrack');
+    const hasZone = r[3] != null && r[4] != null;
+    let bl = null, br = null;
+    if (hasZone){
+      const z0 = Math.min(r[3], r[4]), z1 = Math.max(r[3], r[4]);
+      const bandEl = el('i','hzone');
+      bandEl.style.left = pos(z0).toFixed(2) + '%';
+      bandEl.style.width = Math.max(pos(z1) - pos(z0), 0.8).toFixed(2) + '%';
+      track.append(bandEl);
+      bl = pos(z0); br = pos(z1);
+    }
+    const dot = el('b','hdot');
+    const pv = Math.min(Math.max(pos(r[0]), 0), 100);
+    dot.style.left = pv.toFixed(2) + '%';
+    const val = el('span','hval', fmt(r[0]));
+    if (hasZone && pv >= bl && pv <= br){
+      if (bl >= (100 - br)){ val.style.right = (100 - bl).toFixed(2) + '%'; val.style.paddingRight = '5px'; }
+      else { val.style.left = br.toFixed(2) + '%'; val.style.paddingLeft = '5px'; }
+    } else {
+      let side = (hasZone && pv < (bl + br) / 2) ? 'left' : 'right';
+      if (pv < 18) side = 'right';
+      if (pv > 82) side = 'left';
+      if (side === 'left'){ val.style.right = (100 - pv).toFixed(2) + '%'; val.style.paddingRight = '6px'; }
+      else { val.style.left = pv.toFixed(2) + '%'; val.style.paddingLeft = '6px'; }
+    }
+    track.append(dot, val);
+    row.append(track);
+    list.append(row);
+  }
+  wrap.append(list);
+  const ax = el('div','haxis');
+  ax.append(el('span','', fmt(lo)), el('span','', fmt(hi)));
+  wrap.append(ax);
+  return wrap;
 }
 
 // سطر تحت البحث: القاع بيتحرك على كام سهم
