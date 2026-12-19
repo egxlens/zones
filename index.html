@@ -180,6 +180,7 @@ footer b{color:var(--ink2);font-weight:600}
     <nav class="tabs">
       <a class="on" href="./">نطاق المضاربة</a>
       <a href="./thirty.html">الثلاثيني</a>
+      <a href="./quick.html">الحركة السريعة</a>
     </nav>
   </header>
 
@@ -366,9 +367,9 @@ function render(q){
     out.append(el('p','count', 'فيه ' + matches.length + ' أسهم بالبحث ده، وده أول 8. ضيّق البحث شوية.'));
   }
   if (matches.length === 1){
-    const fromThirty = new URLSearchParams(location.search).get('from') === 'thirty';
-    const back = el('a','back', fromThirty ? 'رجوع للثلاثيني' : 'رجوع للقايمة');
-    back.setAttribute('href', fromThirty ? './thirty.html' : './');
+    const from = new URLSearchParams(location.search).get('from');
+    const back = el('a','back', from === 'thirty' ? 'رجوع للثلاثيني' : (from === 'quick' ? 'رجوع للحركة السريعة' : 'رجوع للقايمة'));
+    back.setAttribute('href', from === 'thirty' ? './thirty.html' : (from === 'quick' ? './quick.html' : './'));
     out.append(back);
   }
   matches.slice(0,8).forEach(o => out.append(resultCard(o)));
