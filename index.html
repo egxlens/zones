@@ -150,6 +150,9 @@ footer b{color:var(--ink2);font-weight:600}
 .hchart .hlbl{position:absolute;right:0;transform:translateY(-50%);font-size:10.5px;line-height:1;padding:2px 4px;border-radius:4px;background:rgba(13,10,20,.9);color:var(--ink2);white-space:nowrap;direction:ltr}
 .hchart .hlbl.px{color:var(--gold);font-weight:800;font-size:11.5px}
 .hchart .hlbl.z{box-shadow:inset 0 0 0 1px rgba(139,92,246,.65)}
+.hchart .hlog{position:absolute;left:4px;bottom:14px;font-size:9.5px;line-height:1.4;color:var(--ink3);background:rgba(13,10,20,.8);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.hchart .hout{position:absolute;right:0;font-size:10px;line-height:1;padding:2px 4px;border-radius:4px;background:rgba(255,122,122,.10);border:1px solid rgba(255,122,122,.35);color:#ffb4b4;white-space:nowrap;direction:ltr}
+.hchip.out{background:rgba(255,122,122,.12);border:1px solid rgba(255,122,122,.38);color:#ffb4b4}
 .hchart .hx{position:absolute;bottom:0;font-size:10px;color:var(--ink3);white-space:nowrap;transform:translateX(-50%)}
 .hchart .hcap{position:absolute;top:2px;left:4px;font-size:10px;line-height:1.5;color:var(--ink3);background:rgba(13,10,20,.85);padding:1px 5px;border-radius:4px;white-space:nowrap}
 .hlist{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
@@ -554,18 +557,27 @@ function chartNode(d, sym){
     if (r[3] != null && r[4] != null){ lo = Math.min(lo, r[3], r[4]); hi = Math.max(hi, r[3], r[4]); }
   });
   const lv = (HIST && HIST.l && HIST.l[sym]) || null;
-  const levels = [];
+  const allLevels = [], levels = [];
   if (lv){
-    (lv.r || []).forEach(v => { if (isFinite(v[0])) levels.push({v: v[0], kind: 'res'}); });
-    (lv.s || []).forEach(v => { if (isFinite(v[0])) levels.push({v: v[0], kind: 'sup'}); });
+    (lv.r || []).forEach(v => { if (isFinite(v[0])) allLevels.push({v: v[0], kind: 'res'}); });
+    (lv.s || []).forEach(v => { if (isFinite(v[0])) allLevels.push({v: v[0], kind: 'sup'}); });
   }
-  levels.forEach(L => { lo = Math.min(lo, L.v); hi = Math.max(hi, L.v); });
   const price = rows[n - 1][0];
-  levels.push({v: price, kind: 'px'});
   if (!isFinite(lo) || !isFinite(hi) || hi <= lo){ hi = lo + (Math.abs(lo) * 0.02 || 1); }
   const padY = (hi - lo) * 0.06;
   lo -= padY; hi += padY;
-  const y = v => TOP + (1 - (v - lo) / (hi - lo)) * (BOT - TOP);
+  // المحور بيتظبط على السعر والزون بس: المستويات البعيدة مايتشدش بيها الشارت
+  const outTop = [], outBot = [];
+  allLevels.forEach(L => { if (L.v > hi) outTop.push(L); else if (L.v < lo) outBot.push(L); else levels.push(L); });
+  outTop.sort((a, b) => a.v - b.v);
+  outBot.sort((a, b) => b.v - a.v);
+  levels.push({v: price, kind: 'px'});
+  // لو الحركة في المدى كبيرة (السهم اتحرك ٣ أضعاف أو أكتر) المحور بيبقى لوغاريتمي
+  // عشان الحركة الأخيرة تفضل مقروءة ومتتحولش لشرطة تحت
+  const useLog = lo > 0 && (hi / lo) >= 3;
+  const tv = v => useLog ? Math.log(v) : v;
+  const tlo = tv(lo), thi = tv(hi);
+  const y = v => TOP + (1 - (tv(v) - tlo) / (thi - tlo)) * (BOT - TOP);
   const PLOT_R = 862;                       // gutter on the right for the level numbers
   const x = i => n === 1 ? PLOT_R / 2 : (i / (n - 1)) * PLOT_R;
 
@@ -621,13 +633,24 @@ function chartNode(d, sym){
   for (let i = above.length - 1; i >= 0; i--){ const c = above[i]; c.y = Math.min(c.y0, limit); limit = c.y - 16; }
   let limit2 = pxChip.y + 16;
   below.forEach(c => { c.y = Math.max(c.y0, limit2); limit2 = c.y + 16; });
-  let top = 6;
+  let top = 6 + 14 * outTop.length;
   above.forEach(c => { if (c.y < top){ c.y = top; } top = c.y + 16; });
-  let bot = H - 14;
+  let bot = H - 14 - 14 * outBot.length;
   for (let i = below.length - 1; i >= 0; i--){ const c = below[i]; if (c.y > bot){ c.y = bot; } bot = c.y - 16; }
   chips.forEach(c => {
     const t = el('span','hlbl' + (c.kind === 'px' ? ' px' : '') + (c.zone ? ' z' : ''), fmt(c.v));
     t.style.top = c.y.toFixed(1) + 'px';
+    box.append(t);
+  });
+  // مستويات بره المقياس: علامة على الحد بالرقم والسهم، من غير ما تشد المحور
+  outTop.forEach((L, i) => {
+    const t = el('span','hout top', '\u25B2 ' + fmt(L.v));
+    t.style.top = (2 + i * 14) + 'px';
+    box.append(t);
+  });
+  outBot.forEach((L, i) => {
+    const t = el('span','hout bot', '\u25BC ' + fmt(L.v));
+    t.style.bottom = (2 + i * 14) + 'px';
     box.append(t);
   });
 
@@ -635,6 +658,7 @@ function chartNode(d, sym){
     const cap = el('span','hcap','مستويات آخر ٣٠ جلسة · حتى ' + shortDate(SESSION));
     box.append(cap);
   }
+  if (useLog) box.append(el('span','hlog','محور لوغاريتمي'));
 
   // تواريخ تحت الشارت
   const pick = n <= 2 ? [0, n - 1] : [0, Math.floor((n - 1) / 2), n - 1];
@@ -660,17 +684,24 @@ function stripNode(d, sym){
     if (r[3] != null && r[4] != null){ lo = Math.min(lo, r[3], r[4]); hi = Math.max(hi, r[3], r[4]); }
   });
   const lv = (HIST && HIST.l && HIST.l[sym]) || null;
-  const levels = [];
+  const allLevels = [], levels = [];
   if (lv){
-    (lv.r || []).forEach(v => { if (isFinite(v[0])) levels.push({v: v[0], kind: 'res', zone: !!v[3]}); });
-    (lv.s || []).forEach(v => { if (isFinite(v[0])) levels.push({v: v[0], kind: 'sup', zone: !!v[3]}); });
+    (lv.r || []).forEach(v => { if (isFinite(v[0])) allLevels.push({v: v[0], kind: 'res', zone: !!v[3]}); });
+    (lv.s || []).forEach(v => { if (isFinite(v[0])) allLevels.push({v: v[0], kind: 'sup', zone: !!v[3]}); });
   }
-  levels.forEach(L => { lo = Math.min(lo, L.v); hi = Math.max(hi, L.v); });
   const price = rows[n - 1][0];
   if (!isFinite(lo) || !isFinite(hi) || hi <= lo){ hi = lo + (Math.abs(lo) * 0.02 || 1); }
   const padY = (hi - lo) * 0.06;
   lo -= padY; hi += padY;
-  const pos = v => (v - lo) / (hi - lo) * 100;
+  const useLog = lo > 0 && (hi / lo) >= 3;
+  const tv = v => useLog ? Math.log(v) : v;
+  const tlo = tv(lo), thi = tv(hi);
+  const pos = v => (tv(v) - tlo) / (thi - tlo) * 100;
+  // نفس القاعدة في الشريط: المقياس على السعر والزون، والبعيد علامة على الحد
+  const outTop = [], outBot = [];
+  allLevels.forEach(L => { if (L.v > hi) outTop.push(L); else if (L.v < lo) outBot.push(L); else levels.push(L); });
+  outTop.sort((a, b) => a.v - b.v);
+  outBot.sort((a, b) => b.v - a.v);
 
   const wrap = el('div','hrows');
   const head = el('div','hrows-h');
@@ -700,6 +731,19 @@ function stripNode(d, sym){
   };
   pxL.forEach(put);
   rest.sort((a, b) => pos(a.v) - pos(b.v)).forEach(put);
+  // اللي بره المقياس: علامة عند الحد بالسهم والرقم
+  const putEdge = (x, text, cls) => {
+    let k = 0;
+    while (k < 14 && placed.some(q => q.k === k && Math.abs(q.x - x) < 40)) k++;
+    placed.push({x: x, k: k});
+    const chip = el('span','hchip ' + cls, text);
+    chip.style.left = x + '%';
+    chip.style.top = (k * 15) + 'px';
+    chip.style.transform = x < 8 ? 'translateX(0)' : (x > 92 ? 'translateX(-100%)' : 'translateX(-50%)');
+    levRow.append(chip);
+  };
+  outTop.forEach(L => putEdge(98, fmt(L.v) + ' \u25B6', 'out'));
+  outBot.forEach(L => putEdge(2, '\u25C0 ' + fmt(L.v), 'out'));
   const maxK = placed.reduce((m, q) => Math.max(m, q.k), 0);
   levRow.style.height = ((maxK + 1) * 15 + 4) + 'px';
   wrap.append(levRow);
